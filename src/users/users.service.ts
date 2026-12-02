@@ -1,12 +1,42 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { USERS_REPOSITORY } from './users.token.js';
 import type { User, UsersRepository } from './users.types.js';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
-export class UsersService {
+export class UsersService implements OnModuleInit {
   constructor(
     @Inject(USERS_REPOSITORY) private readonly repository: UsersRepository,
   ) {}
+
+  async onModuleInit() {
+    await this.seedStaffUser();
+  }
+
+  private async seedStaffUser() {
+    const name = process.env.STAFF_NAME;
+    const email = process.env.STAFF_EMAIL;
+    const password = process.env.STAFF_PASSWORD;
+
+    if (!name || !email || !password) {
+      return;
+    }
+
+    const existing = await this.repository.findByEmail(email);
+    if (existing) {
+      return;
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    await this.repository.save({
+      name,
+      email,
+      passwordHash,
+      role: 'staff',
+      refreshHash: null,
+    });
+  }
 
   async findByEmail(email: string): Promise<User | undefined> {
     return this.repository.findByEmail(email);
