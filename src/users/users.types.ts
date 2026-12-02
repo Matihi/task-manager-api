@@ -6,7 +6,7 @@ export interface User {
   name: string;
   email: string;
   passwordHash: string;
-  roles: Role[];
+  role: Role;
   refreshHash: string | null;
 }
 
