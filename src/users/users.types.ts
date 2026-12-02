@@ -9,3 +9,10 @@ export interface User {
   roles: Role[];
   refreshHash: string | null;
 }
+
+export interface UsersRepository {
+  findByEmail(email: string): Promise<User | undefined>;
+  findById(id: number): Promise<User | undefined>;
+  save(userData: Omit<User, 'id'>): Promise<User>;
+  setRefreshHash(id: number, hash: string | null): Promise<void>;
+}
