@@ -3,24 +3,27 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Patch,
   Post,
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { Request } from 'express';
+import type { Request } from 'express';
 
 import { TasksService } from './tasks.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 
 // import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
-import { Roles } from '../common/decorators/roles.decorator.js';
+// import { RolesGuard } from '../common/guards/roles.guard.js';
+// import { Roles } from '../common/decorators/roles.decorator.js';
 
 interface AuthenticatedRequest extends Request {
   user: {
-    userId: string | number;
+    userId: number;
     email: string;
     role: 'user' | 'staff';
   };
@@ -57,7 +60,7 @@ export class TasksController {
 
   // GET /tasks/all - staff only
   @Get('all')
-  @Roles('staff')
+  // @Roles('staff')
   findAll() {
     return this.tasksService.findAll();
   }
@@ -90,11 +93,12 @@ export class TasksController {
 
   // DELETE /tasks/:id
   @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
   remove(
     @Param('id') id: string,
     @Req() req: AuthenticatedRequest,
-  ) {
-    return this.tasksService.remove(
+  ): void {
+    this.tasksService.remove(
       id,
       req.user.userId,
     );

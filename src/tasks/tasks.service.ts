@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   NotFoundException,
@@ -11,7 +12,7 @@ export interface Task {
   id: string;
   title: string;
   description?: string;
-  ownerId: string | number;
+  ownerId: number;
   attachments: string[];
   createdAt: Date;
   updatedAt: Date;
@@ -24,7 +25,7 @@ export class TasksService {
   // Create a new task
   create(
     createTaskDto: CreateTaskDto,
-    ownerId: string | number,
+    ownerId: number,
   ): Task {
     const now = new Date();
 
@@ -40,54 +41,46 @@ export class TasksService {
 
     this.tasks.push(task);
 
-    return { ...task, attachments: [...task.attachments] };
+    return this.cloneTask(task);
   }
 
-  // Get tasks owned by the logged-in user
-  findAllForUser(ownerId: string | number): Task[] {
+  // Get all tasks belonging to a user
+  findAllForUser(ownerId: number): Task[] {
     return this.tasks
       .filter((task) => task.ownerId === ownerId)
-      .map((task) => ({
-        ...task,
-        attachments: [...task.attachments],
-      }));
+      .map((task) => this.cloneTask(task));
   }
 
-  // Get every task - staff only
+  // Get all tasks - staff only
   findAll(): Task[] {
-    return this.tasks.map((task) => ({
-      ...task,
-      attachments: [...task.attachments],
-    }));
+    return this.tasks.map((task) => this.cloneTask(task));
   }
 
-  // Get one task only if it belongs to the user
-  findOne(
-    id: string,
-    ownerId: string | number,
-  ): Task {
+  // Get one task belonging to a user
+  findOne(id: string, ownerId: number): Task {
     const task = this.tasks.find(
-      (task) => task.id === id && task.ownerId === ownerId,
+      (task) =>
+        task.id === id &&
+        task.ownerId === ownerId,
     );
 
     if (!task) {
       throw new NotFoundException('Task not found');
     }
 
-    return {
-      ...task,
-      attachments: [...task.attachments],
-    };
+    return this.cloneTask(task);
   }
 
-  // Attach uploaded file to a task owned by the user
+  // Attach a file to a task
   attachFile(
     id: string,
-    ownerId: string | number,
+    ownerId: number,
     filename: string,
   ): Task {
     const task = this.tasks.find(
-      (task) => task.id === id && task.ownerId === ownerId,
+      (task) =>
+        task.id === id &&
+        task.ownerId === ownerId,
     );
 
     if (!task) {
@@ -97,66 +90,66 @@ export class TasksService {
     task.attachments.push(filename);
     task.updatedAt = new Date();
 
-    return {
-      ...task,
-      attachments: [...task.attachments],
-    };
+    return this.cloneTask(task);
   }
 
-  // Update a task only if it belongs to the user
+  // Update a task belonging to a user
   update(
     id: string,
-    ownerId: string | number,
+    ownerId: number,
     updateTaskDto: UpdateTaskDto,
   ): Task {
-    const task = this.tasks.find(
-      (task) => task.id === id && task.ownerId === ownerId,
+    const taskIndex = this.tasks.findIndex(
+      (task) =>
+        task.id === id &&
+        task.ownerId === ownerId,
     );
 
-    if (!task) {
+    if (taskIndex === -1) {
       throw new NotFoundException('Task not found');
     }
 
-    if (updateTaskDto.title !== undefined) {
-      task.title = updateTaskDto.title;
+    const existingTask = this.tasks[taskIndex];
+
+    if (!existingTask) {
+      throw new NotFoundException('Task not found');
     }
 
-    if (updateTaskDto.description !== undefined) {
-      task.description = updateTaskDto.description;
+    const updatedTask: Task = {
+      ...existingTask,
+      ...updateTaskDto,
+      id: existingTask.id,
+      ownerId: existingTask.ownerId,
+      attachments: [...existingTask.attachments],
+      createdAt: existingTask.createdAt,
+      updatedAt: new Date(),
+    };
+
+    this.tasks[taskIndex] = updatedTask;
+
+    return this.cloneTask(updatedTask);
+  }
+
+  // Delete a task belonging to a user
+  remove(id: string, ownerId: number): void {
+    const taskIndex = this.tasks.findIndex(
+      (task) =>
+        task.id === id &&
+        task.ownerId === ownerId,
+    );
+
+    if (taskIndex === -1) {
+      throw new NotFoundException('Task not found');
     }
 
-    task.updatedAt = new Date();
+    this.tasks.splice(taskIndex, 1);
+  }
 
+  // Create a safe copy of a task
+  private cloneTask(task: Task): Task {
     return {
       ...task,
       attachments: [...task.attachments],
-    };
-  }
-
-  // Delete a task only if it belongs to the user
-  remove(
-    id: string,
-    ownerId: string | number,
-  ): Task {
-    const index = this.tasks.findIndex(
-      (task) => task.id === id && task.ownerId === ownerId,
-    );
-
-    if (index === -1) {
-      throw new NotFoundException('Task not found');
-    }
-
-    const deletedTask = this.tasks[index];
-
-    if (!deletedTask) {
-      throw new NotFoundException('Task not found');
-    }
-
-    this.tasks.splice(index, 1);
-
-    return {
-      ...deletedTask,
-      attachments: [...deletedTask.attachments],
     };
   }
 }

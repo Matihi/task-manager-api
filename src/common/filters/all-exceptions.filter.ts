@@ -1,3 +1,4 @@
+
 import {
   ArgumentsHost,
   Catch,
@@ -6,40 +7,24 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 
-import { Request, Response } from 'express';
-
-interface RequestWithId extends Request {
-  requestId?: string;
-}
+import type { Request, Response } from 'express';
 
 @Catch()
-export class AllExceptionsFilter
-  implements ExceptionFilter
-{
-  catch(
-    exception: unknown,
-    host: ArgumentsHost,
-  ): void {
+export class AllExceptionsFilter implements ExceptionFilter {
+  catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
 
-    const request =
-      ctx.getRequest<RequestWithId>();
+    const req = ctx.getRequest<Request>();
+    const res = ctx.getResponse<Response>();
 
-    const response =
-      ctx.getResponse<Response>();
+    let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
 
-    let statusCode =
-      HttpStatus.INTERNAL_SERVER_ERROR;
-
-    let message:
-      | string
-      | string[] = 'Internal server error';
+    let message: string | string[] = 'Internal server error';
 
     if (exception instanceof HttpException) {
       statusCode = exception.getStatus();
 
-      const exceptionResponse =
-        exception.getResponse();
+      const exceptionResponse = exception.getResponse();
 
       if (typeof exceptionResponse === 'string') {
         message = exceptionResponse;
@@ -49,9 +34,7 @@ export class AllExceptionsFilter
         'message' in exceptionResponse
       ) {
         const responseMessage = (
-          exceptionResponse as {
-            message: unknown;
-          }
+          exceptionResponse as { message: unknown }
         ).message;
 
         if (typeof responseMessage === 'string') {
@@ -67,11 +50,13 @@ export class AllExceptionsFilter
       }
     }
 
-    response.status(statusCode).json({
+    res.status(statusCode).json({
+      success: false,
       statusCode,
       message,
-      requestId: request.requestId ?? null,
+      path: req.url,
       timestamp: new Date().toISOString(),
+      requestId: req.headers['x-request-id'] ?? null,
     });
   }
 }
