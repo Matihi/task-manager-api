@@ -36,6 +36,11 @@ export class UploadsController {
   )
   upload(@UploadedFile() file: Express.Multer.File) {
     if (!file) throw new BadRequestException('A file is required');
+    console.log(`original name: ${file.originalname}`);
+    console.log(`client reported mime type: ${file.mimetype}`);
+    console.log(`size in bytes: ${file.size}`);
+    console.log(`saved name: ${file.filename}`);
+    console.log(`saved file path: ${file.path}`);
 
     return {
       message: 'File uploaded',
