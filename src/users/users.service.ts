@@ -41,7 +41,7 @@ export class UsersService implements OnModuleInit {
   }
 
   async findByEmail(email: string): Promise<User | undefined> {
-    return this.repository.findByEmail(email);
+    return this.repository.findByEmail(email.toLowerCase());
   }
 
   async findById(id: number): Promise<User | undefined> {
