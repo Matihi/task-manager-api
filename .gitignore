@@ -2,7 +2,12 @@
 /dist
 /node_modules
 /build
-tasks.http
+
+
+#uploaded files
+/uploads
+
+ origin/main
 # TypeScript build cache
 *.tsbuildinfo
 

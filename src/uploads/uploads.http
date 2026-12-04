@@ -1,0 +1,13 @@
+@baseUrl = http://localhost:{{$dotenv PORT}}
+
+### upload file
+
+POST {{baseUrl}}/uploads
+Content-Type: multipart/form-data; boundary=----Boundary123
+
+------Boundary123
+Content-Disposition: form-data; name="file"; filename="{{$dotenv FILE_NAME}}"
+Content-Type: image/png
+
+< {{$dotenv FILE_DIR}}\{{$dotenv FILE_NAME}}
+------Boundary123--

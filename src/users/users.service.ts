@@ -27,11 +27,13 @@ export class UsersService implements OnModuleInit {
       return;
     }
 
+    const lowerCaseEmail = email.toLowerCase();
+
     const passwordHash = await bcrypt.hash(password, 10);
 
     await this.repository.save({
       name,
-      email,
+      email: lowerCaseEmail,
       passwordHash,
       role: 'staff',
       refreshHash: null,
@@ -39,7 +41,7 @@ export class UsersService implements OnModuleInit {
   }
 
   async findByEmail(email: string): Promise<User | undefined> {
-    return this.repository.findByEmail(email);
+    return this.repository.findByEmail(email.toLowerCase());
   }
 
   async findById(id: number): Promise<User | undefined> {
@@ -54,7 +56,7 @@ export class UsersService implements OnModuleInit {
   }): Promise<User> {
     const userWithoutId: Omit<User, 'id'> = {
       name: data.name,
-      email: data.email,
+      email: data.email.toLowerCase(),
       passwordHash: data.passwordHash,
       role: data.role,
       refreshHash: null,

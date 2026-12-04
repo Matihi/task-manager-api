@@ -9,10 +9,9 @@ import { InMemoryUsersRepository } from './users.repository.js';
   controllers: [UsersController],
   providers: [
     UsersService,
-    InMemoryUsersRepository,
     {
       provide: USERS_REPOSITORY,
-      useExisting: InMemoryUsersRepository,
+      useClass: InMemoryUsersRepository,
     },
   ],
   exports: [UsersService],

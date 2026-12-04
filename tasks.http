@@ -1,0 +1,66 @@
+@baseUrl = http://localhost:3000/api
+@token = access-token return from user auth
+@taskId = Id return from create task
+@STAFF_EMAIL=Staff-email
+@STAFF_PASSWORD=Staff-pass
+### Test Request
+
+### 1. Staff Login - Get Access Token
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+   "email": "{{STAFF_EMAIL}}",
+  "password": "{{STAFF_PASSWORD}}"
+}
+
+### 1. Create Task
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Learn NestJS",
+  "description": "Practice NestJS API development"
+}
+
+### 2. Get My Tasks
+GET {{baseUrl}}/tasks/mine
+Authorization: Bearer {{token}}
+
+### 3. Get One Task
+GET {{baseUrl}}/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+
+### 4. Update Task
+PATCH {{baseUrl}}/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Learn Advanced NestJS"
+}
+
+### 5. Delete Task
+DELETE {{baseUrl}}/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+
+### 6. Get All Tasks - Staff Only
+GET {{baseUrl}}/tasks/all
+Authorization: Bearer {{token}}
+
+### 7. Security Test - ownerId Should Be Rejected
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Test Security",
+  "description": "Testing owner validation",
+  "ownerId": "another-user"
+}
+
+
+
+
+
