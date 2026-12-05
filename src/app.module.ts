@@ -1,5 +1,11 @@
-import { Module } from '@nestjs/common';
 
+import {
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+  RequestMethod,
+} from '@nestjs/common';
+import { RequestIdMiddleware } from './common/middleware/request-id.middleware.js';
 import { TasksModule } from './tasks/tasks.module.js';
 import { UsersModule } from './users/users.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
@@ -11,4 +17,10 @@ import { UploadsModule } from './uploads/uploads.module.js';
     UploadsModule,
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(RequestIdMiddleware)
+      .forRoutes({ path: '*path', method: RequestMethod.ALL });
+  }
+}
