@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { User, UsersRepository } from './users.types.js';
+import type { User, UsersRepository } from './users.types.js';
 
 @Injectable()
 export class InMemoryUsersRepository implements UsersRepository {
@@ -8,11 +8,12 @@ export class InMemoryUsersRepository implements UsersRepository {
 
   async findByEmail(email: string): Promise<User | undefined> {
     for (const user of this.users.values()) {
-      if (user.email === email) {
+      if (user.email.toLowerCase() === email.toLowerCase()) {
         return user;
       }
-      return undefined;
     }
+
+    return undefined;
   }
 
   async findById(id: number): Promise<User | undefined> {
@@ -21,17 +22,23 @@ export class InMemoryUsersRepository implements UsersRepository {
 
   async save(userData: Omit<User, 'id'>): Promise<User> {
     const id = this.nextId++;
+
     const user: User = {
       id,
       ...userData,
     };
 
     this.users.set(id, user);
+
     return user;
   }
 
-  async setRefreshHash(id: number, hash: string | null): Promise<void> {
+  async setRefreshHash(
+    id: number,
+    hash: string | null,
+  ): Promise<void> {
     const user = this.users.get(id);
+
     if (user) {
       user.refreshHash = hash;
     }
